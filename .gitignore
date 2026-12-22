@@ -1,0 +1,14 @@
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.fls
+*.fdb_latexmk
+*.exe
+recursividad
+structs
+!recursividad/
+!structs/
+*.vrb

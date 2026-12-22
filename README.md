@@ -1,4 +1,4 @@
-# Exposición del curso: Recursividad y Structs en C++
+# Exposición del curso: Recursividad y Structs en C++ — Gestión de registros ganaderos
 
 **Estudiante:** Suarez Churata Midwar Anthony, código 255870
 
@@ -26,7 +26,7 @@ También se pueden subir los `.tex` a Overleaf y compilarlos con pdfLaTeX.
 ## Contenido
 
 ### 1. Recursividad
-Es un programa con menú que incluye factorial, Fibonacci, potencia, suma de dígitos, invertir una cadena, búsqueda binaria, Torres de Hanoi y una traza que muestra la pila de llamadas.
+Funciones recursivas sobre los registros del hato: mostrar, peso total, animal más pesado, animales aptos para venta, búsqueda binaria por arete, proyección del hato y traza de la pila.
 
 ### 2. Structs
-La aplicación es un registro de notas de estudiantes que usa un struct anidado (`Fecha`), un arreglo dentro del struct, un arreglo de structs, paso por referencia y `const &`. Permite registrar, mostrar, buscar, ordenar por promedio, sacar estadísticas y ver el `sizeof`.
+Gestión de registros ganaderos: struct `Animal` con struct anidado `Fecha`, arreglo de pesajes, arreglo de structs (hato), paso por referencia y `const &`, y recursividad sobre el hato. Permite registrar, mostrar, buscar por arete, ordenar por peso, generar un reporte y ver el `sizeof`.
