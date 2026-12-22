@@ -1,0 +1,207 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetheme{Madrid}
+\usecolortheme{beaver}
+
+\lstset{language=C++, basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!70!black}\bfseries,
+  commentstyle=\color{green!45!black}\itshape,
+  stringstyle=\color{red!60!black}, showstringspaces=false,
+  frame=single, backgroundcolor=\color{gray!8}, numbers=left,
+  numberstyle=\tiny\color{gray}, breaklines=true}
+
+\title[Recursividad]{Recursividad en C++}
+\subtitle{Exposición del curso -- Video 1}
+\author[Suarez Churata M. A.]{Suarez Churata Midwar Anthony\\ \small Código: 255870}
+\date{17 de diciembre de 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Contenido}
+  \tableofcontents
+\end{frame}
+
+\section{Concepto}
+\begin{frame}{¿Qué es la recursividad?}
+  \begin{itemize}
+    \item Una función es \textbf{recursiva} cuando se llama a sí misma.
+    \item Divide un problema grande en \textbf{subproblemas más pequeños del mismo tipo}.
+    \item Cada llamada trabaja con un dato más simple, hasta llegar a un caso trivial.
+  \end{itemize}
+  \vspace{0.4cm}
+  \begin{block}{Idea clave}
+    ``Para resolver el problema de tamaño $n$, supongo resuelto el de tamaño $n-1$.''
+  \end{block}
+\end{frame}
+
+\begin{frame}{Partes de una función recursiva}
+  \begin{columns}
+    \column{0.5\textwidth}
+    \begin{alertblock}{1. Caso base}
+      Condición que \textbf{detiene} la recursión. Devuelve un valor directo, sin volver a llamarse.
+    \end{alertblock}
+    \column{0.5\textwidth}
+    \begin{exampleblock}{2. Caso recursivo}
+      La función se llama a sí misma con un problema \textbf{más pequeño}, acercándose al caso base.
+    \end{exampleblock}
+  \end{columns}
+  \vspace{0.5cm}
+  Sin caso base $\Rightarrow$ llamadas infinitas $\Rightarrow$ \textbf{desbordamiento de pila} (\textit{stack overflow}).
+\end{frame}
+
+\section{Funcionamiento}
+\begin{frame}[fragile]{Ejemplo: factorial}
+  \[ n! = \begin{cases} 1 & \text{si } n \le 1 \quad\text{(caso base)}\\ n\cdot(n-1)! & \text{si } n>1 \quad\text{(caso recursivo)} \end{cases} \]
+\begin{lstlisting}
+long long factorial(int n) {
+    if (n <= 1) return 1;          // caso base
+    return n * factorial(n - 1);   // llamada recursiva
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{La pila de llamadas (\textit{call stack})}
+  \begin{columns}
+    \column{0.5\textwidth}
+    \textbf{Ida} (se apilan las llamadas):
+    \begin{itemize}
+      \item factorial(4) = 4 $\cdot$ factorial(3)
+      \item factorial(3) = 3 $\cdot$ factorial(2)
+      \item factorial(2) = 2 $\cdot$ factorial(1)
+      \item factorial(1) = 1 \textcolor{red}{(caso base)}
+    \end{itemize}
+    \textbf{Vuelta} (se resuelven):
+    \begin{itemize}
+      \item 2 $\cdot$ 1 = 2 \quad 3 $\cdot$ 2 = 6 \quad 4 $\cdot$ 6 = \textbf{24}
+    \end{itemize}
+    \column{0.45\textwidth}
+    \centering
+    \begin{tikzpicture}[box/.style={draw, fill=red!15, minimum width=3.2cm, minimum height=0.7cm}]
+      \node[box, fill=green!25] at (0,0) {factorial(1)};
+      \node[box] at (0,0.8) {factorial(2)};
+      \node[box] at (0,1.6) {factorial(3)};
+      \node[box] at (0,2.4) {factorial(4)};
+      \node[box, fill=gray!20] at (0,3.2) {main()};
+      \draw[->, thick] (2,3.2) -- node[right]{apila} (2,0);
+    \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+\section{Ejemplos en C++}
+\begin{frame}[fragile]{Fibonacci y potencia}
+\begin{lstlisting}
+long long fibonacci(int n) {
+    if (n == 0) return 0;          // casos base
+    if (n == 1) return 1;
+    return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+double potencia(double b, int e) {
+    if (e == 0) return 1;          // b^0 = 1
+    return b * potencia(b, e - 1);
+}
+\end{lstlisting}
+  \small Fibonacci hace \textbf{dos} llamadas por nivel: crece de forma exponencial.
+\end{frame}
+
+\begin{frame}[fragile]{Suma de dígitos e invertir cadena}
+\begin{lstlisting}
+int sumaDigitos(int n) {           // 1234 -> 4 + sumaDigitos(123)
+    if (n < 10) return n;
+    return (n % 10) + sumaDigitos(n / 10);
+}
+
+string invertir(const string& s) { // "hola" -> "aloh"
+    if (s.size() <= 1) return s;
+    return invertir(s.substr(1)) + s[0];
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Búsqueda binaria recursiva}
+\begin{lstlisting}
+int busquedaBinaria(const int a[], int izq, int der, int x) {
+    if (izq > der) return -1;                  // no encontrado
+    int medio = (izq + der) / 2;
+    if (a[medio] == x) return medio;           // encontrado
+    if (x < a[medio])
+        return busquedaBinaria(a, izq, medio - 1, x);
+    return busquedaBinaria(a, medio + 1, der, x);
+}
+\end{lstlisting}
+  En cada llamada el arreglo se reduce a la mitad: complejidad $O(\log n)$.
+\end{frame}
+
+\begin{frame}[fragile]{Aplicación: Torres de Hanoi}
+\begin{lstlisting}
+void hanoi(int n, char origen, char aux, char destino) {
+    if (n == 0) return;
+    hanoi(n - 1, origen, destino, aux);   // n-1 discos al auxiliar
+    cout << "Mover disco " << n << " de " << origen
+         << " a " << destino << "\n";
+    hanoi(n - 1, aux, origen, destino);   // n-1 discos al destino
+}
+\end{lstlisting}
+  \begin{block}{Resultado}
+    Se necesitan $2^n-1$ movimientos: con 3 discos son 7 movimientos.
+  \end{block}
+\end{frame}
+
+\section{Recursión vs. iteración}
+\begin{frame}[fragile]{Recursión vs. iteración}
+  \begin{columns}
+\column{0.48\textwidth}
+\begin{lstlisting}
+// Recursivo
+long long f(int n) {
+  if (n <= 1) return 1;
+  return n * f(n - 1);
+}
+\end{lstlisting}
+\column{0.48\textwidth}
+\begin{lstlisting}
+// Iterativo
+long long f(int n) {
+  long long r = 1;
+  for (int i=2; i<=n; i++) r *= i;
+  return r;
+}
+\end{lstlisting}
+  \end{columns}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \textbf{Ventajas}
+    \begin{itemize}\small
+      \item Código corto y claro.
+      \item Natural para árboles, Hanoi, divide y vencerás.
+    \end{itemize}
+    \column{0.48\textwidth}
+    \textbf{Desventajas}
+    \begin{itemize}\small
+      \item Usa más memoria (pila).
+      \item Puede repetir cálculos (Fibonacci).
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\section{Conclusiones}
+\begin{frame}{Conclusiones}
+  \begin{itemize}
+    \item Toda función recursiva necesita un \textbf{caso base} y un \textbf{caso recursivo} que se acerque a él.
+    \item Cada llamada se guarda en la \textbf{pila}; al llegar al caso base se resuelven de vuelta.
+    \item Es ideal para problemas que se definen en términos de sí mismos (factorial, Fibonacci, Hanoi, búsqueda binaria).
+    \item Si la profundidad es grande o hay cálculos repetidos, conviene la versión iterativa.
+  \end{itemize}
+  \vspace{0.4cm}
+  \centering \Large ¡Gracias!
+\end{frame}
+
+\end{document}
