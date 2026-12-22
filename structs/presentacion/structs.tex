@@ -1,0 +1,217 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetheme{Madrid}
+\usecolortheme{beaver}
+
+\lstset{language=C++, basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!70!black}\bfseries,
+  commentstyle=\color{green!45!black}\itshape,
+  stringstyle=\color{red!60!black}, showstringspaces=false,
+  frame=single, backgroundcolor=\color{gray!8}, numbers=left,
+  numberstyle=\tiny\color{gray}, breaklines=true}
+
+\title[Structs en C++]{Estructuras (\texttt{struct}) en C++}
+\subtitle{Aplicación: Gestión de registros ganaderos -- Video 2}
+\author[Suarez Churata M. A.]{Suarez Churata Midwar Anthony\\ \small Código: 255870}
+\date{21 de diciembre de 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Contenido}
+  \tableofcontents
+\end{frame}
+
+\section{Concepto}
+\begin{frame}{¿Qué es un \texttt{struct}?}
+  \begin{itemize}
+    \item Es un \textbf{tipo de dato definido por el usuario}.
+    \item Agrupa bajo un mismo nombre varias variables, llamadas \textbf{campos} o \textbf{miembros}.
+    \item Los campos pueden ser de \textbf{tipos distintos} (a diferencia de un arreglo).
+  \end{itemize}
+  \vspace{0.3cm}
+  \begin{block}{En nuestra aplicación}
+    Un animal del hato tiene arete, nombre, raza, sexo, fecha de nacimiento, pesajes y estado de vacunación: datos de tipos distintos que describen \textbf{una sola cosa}.
+  \end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Declaración del struct \texttt{Animal}}
+\begin{lstlisting}
+struct Animal {
+    int    arete;        // numero de identificacion
+    string nombre;
+    string raza;
+    char   sexo;         // 'M' macho, 'H' hembra
+    Fecha  nacimiento;   // struct dentro de struct
+    double pesos[3];     // pesajes trimestrales (kg)
+    bool   vacunado;
+};                       // punto y coma obligatorio
+\end{lstlisting}
+  \small El struct es un \textbf{molde}: no reserva memoria hasta declarar una variable, por ejemplo \texttt{Animal a;}
+\end{frame}
+
+\section{Uso básico}
+\begin{frame}[fragile]{Declarar, inicializar y acceder}
+\begin{lstlisting}
+Animal a;                          // variable de tipo Animal
+a.arete = 101;                     // operador punto (.)
+a.nombre = "Pinta";
+a.pesos[0] = 380;                  // arreglo dentro del struct
+
+Animal b = {104, "Negra", "Holstein", 'H',
+            {5, 7, 2022}, {350, 368, 385}, false};
+
+Animal c = b;                      // copia todos los campos
+cout << c.nombre;                  // Negra
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Structs anidados: \texttt{Fecha} dentro de \texttt{Animal}}
+  \begin{columns}
+    \column{0.5\textwidth}
+\begin{lstlisting}
+struct Fecha {
+    int dia, mes, anio;
+};
+
+Animal a;
+a.nacimiento.dia  = 12;
+a.nacimiento.mes  = 3;
+a.nacimiento.anio = 2022;
+\end{lstlisting}
+    \column{0.45\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \draw[fill=blue!8, rounded corners] (0,0) rectangle (4.4,3.6);
+      \node at (2.2,3.3) {\textbf{Animal a}};
+      \node[font=\scriptsize\ttfamily] at (2.2,2.8) {arete, nombre, raza, sexo};
+      \draw[fill=orange!25, rounded corners] (0.4,1.4) rectangle (4.0,2.4);
+      \node[font=\scriptsize\ttfamily, align=center] at (2.2,1.9) {nacimiento (Fecha)\\dia, mes, anio};
+      \node[font=\scriptsize\ttfamily] at (2.2,0.8) {pesos[3], vacunado};
+    \end{tikzpicture}
+    \\[0.2cm]\small Doble operador punto: \texttt{a.nacimiento.dia}
+  \end{columns}
+\end{frame}
+
+\section{Arreglos y funciones}
+\begin{frame}[fragile]{Arreglo de structs: el hato}
+\begin{lstlisting}
+Animal hato[100];
+int n = 4;                      // animales registrados
+
+for (int i = 0; i < n; i++)
+    cout << hato[i].arete << " " << hato[i].nombre << endl;
+\end{lstlisting}
+  \centering\small
+  \begin{tabular}{|c|c|l|l|r|c|}\hline
+  \textbf{i} & \textbf{Arete} & \textbf{Nombre} & \textbf{Raza} & \textbf{Peso (kg)} & \textbf{Vacuna}\\\hline
+  0 & 101 & Pinta & Brown Swiss & 420.5 & Sí\\
+  1 & 104 & Negra & Holstein & 385.0 & No\\
+  2 & 108 & Lucero & Brahman & 510.2 & Sí\\
+  3 & 112 & Manchada & Holstein & 398.7 & Sí\\\hline
+  \end{tabular}
+\end{frame}
+
+\begin{frame}[fragile]{Structs como parámetros de funciones}
+\begin{lstlisting}
+// Por referencia (&): modifica el original
+void registrarAnimal(Animal& a) {
+    cout << "Arete: ";  cin >> a.arete;
+    ...
+    for (int i = 0; i < 3; i++) cin >> a.pesos[i];
+}
+
+// Por referencia constante: solo lectura, sin copiar
+double ganancia(const Animal& a) {
+    return a.pesos[2] - a.pesos[0];
+}
+\end{lstlisting}
+  \small Por valor se copia todo el struct; por referencia se trabaja con el original.
+\end{frame}
+
+\section{Aplicación}
+\begin{frame}{Aplicación: gestión de registros ganaderos}
+  \begin{columns}
+    \column{0.5\textwidth}
+    \textbf{Menú del programa}
+    \begin{enumerate}\small
+      \item Registrar animal
+      \item Mostrar hato
+      \item Buscar por arete
+      \item Ordenar por peso
+      \item Reporte del hato
+      \item Tamaño en memoria (\texttt{sizeof})
+    \end{enumerate}
+    \column{0.5\textwidth}
+    \textbf{Conceptos usados}
+    \begin{itemize}\small
+      \item Struct anidado (\texttt{Fecha})
+      \item Arreglo dentro del struct (\texttt{pesos})
+      \item Arreglo de structs (\texttt{hato})
+      \item Paso por referencia y \texttt{const \&}
+      \item Intercambio de structs completos
+      \item Recursividad (tema 1) sobre el hato
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Buscar y ordenar el hato}
+\begin{lstlisting}
+int buscarPorArete(const Animal hato[], int n, int arete) {
+    for (int i = 0; i < n; i++)
+        if (hato[i].arete == arete) return i;
+    return -1;
+}
+
+void ordenarPorPeso(Animal hato[], int n) {
+    for (int i = 0; i < n - 1; i++)
+        for (int j = 0; j < n - 1 - i; j++)
+            if (pesoActual(hato[j]) < pesoActual(hato[j + 1])) {
+                Animal tmp = hato[j];      // se mueve el registro entero
+                hato[j] = hato[j + 1];
+                hato[j + 1] = tmp;
+            }
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Recursividad + structs: peso total del hato}
+\begin{lstlisting}
+double pesoTotal(const Animal hato[], int n) {
+    if (n == 0) return 0;                          // caso base
+    return pesoActual(hato[n - 1]) + pesoTotal(hato, n - 1);
+}
+\end{lstlisting}
+  \begin{block}{Secuencia de los dos temas}
+    El tema 1 (recursividad) se aplica ahora sobre el arreglo de structs del tema 2: el peso total se calcula sumando el último animal más el peso total de los demás.
+  \end{block}
+\end{frame}
+
+\begin{frame}{\texttt{struct} vs. \texttt{class}}
+  \begin{itemize}
+    \item En C++ ambos pueden tener datos y funciones.
+    \item En \texttt{struct} los miembros son \textbf{públicos} por defecto; en \texttt{class} son \textbf{privados}.
+    \item \texttt{struct} se usa para agrupar datos simples, como el registro de un animal; \texttt{class}, para objetos con encapsulamiento.
+  \end{itemize}
+\end{frame}
+
+\section{Conclusiones}
+\begin{frame}{Conclusiones}
+  \begin{itemize}
+    \item Un \texttt{struct} agrupa en una sola unidad todos los datos de un animal.
+    \item Se accede a sus campos con el operador punto; se pueden anidar y formar arreglos.
+    \item Pasarlos por referencia (\texttt{\&} o \texttt{const \&}) evita copias innecesarias.
+    \item Combinado con recursividad, permite gestionar y analizar el hato de forma ordenada.
+  \end{itemize}
+  \vspace{0.4cm}
+  \centering \Large ¡Gracias!
+\end{frame}
+
+\end{document}
