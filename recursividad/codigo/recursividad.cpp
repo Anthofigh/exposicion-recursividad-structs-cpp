@@ -1,5 +1,6 @@
 // =============================================================
 //  Tema 1: RECURSIVIDAD en C++
+//  Aplicacion: Gestion de registros ganaderos
 //  Autor : Suarez Churata Midwar Anthony  (Cod. 255870)
 //  Compilar: g++ recursividad.cpp -o recursividad
 // =============================================================
@@ -7,100 +8,95 @@
 #include <string>
 using namespace std;
 
-// 1) Factorial:  n! = n * (n-1)!      caso base: 0! = 1
-long long factorial(int n) {
-    if (n <= 1) return 1;              // caso base
-    return n * factorial(n - 1);       // llamada recursiva
+const int N = 6;
+
+// Registros del hato (arreglos paralelos, ordenados por arete)
+int    aretes[N] = {101, 104, 108, 112, 115, 120};
+string nombres[N] = {"Pinta", "Negra", "Lucero", "Manchada", "Torito", "Estrella"};
+double pesos[N]  = {420.5, 385.0, 510.2, 398.7, 450.0, 362.3};   // kg
+
+// 1) Mostrar el registro de forma recursiva
+void mostrar(int i) {
+    if (i == N) return;                                  // caso base
+    cout << "  Arete " << aretes[i] << "  " << nombres[i]
+         << "  " << pesos[i] << " kg\n";
+    mostrar(i + 1);                                      // llamada recursiva
 }
 
-// 2) Fibonacci:  F(n) = F(n-1) + F(n-2)   casos base: F(0)=0, F(1)=1
-long long fibonacci(int n) {
-    if (n == 0) return 0;
-    if (n == 1) return 1;
-    return fibonacci(n - 1) + fibonacci(n - 2);
+// 2) Suma recursiva de pesos:  suma(i) = pesos[i] + suma(i+1)
+double sumaPesos(int i) {
+    if (i == N) return 0;                                // caso base
+    return pesos[i] + sumaPesos(i + 1);
 }
 
-// 3) Potencia:  b^e = b * b^(e-1)     caso base: b^0 = 1
-double potencia(double b, int e) {
-    if (e == 0) return 1;
-    return b * potencia(b, e - 1);
+// 3) Animal mas pesado (maximo recursivo)
+int masPesado(int i) {
+    if (i == N - 1) return i;                            // caso base: ultimo
+    int resto = masPesado(i + 1);
+    return (pesos[i] > pesos[resto]) ? i : resto;
 }
 
-// 4) Suma de digitos: 1234 -> 4 + suma(123)
-int sumaDigitos(int n) {
-    if (n < 10) return n;
-    return (n % 10) + sumaDigitos(n / 10);
+// 4) Contar animales que superan un peso minimo
+int contarAptos(int i, double minimo) {
+    if (i == N) return 0;
+    return (pesos[i] >= minimo ? 1 : 0) + contarAptos(i + 1, minimo);
 }
 
-// 5) Invertir una cadena: "hola" -> "aloh"
-string invertir(const string& s) {
-    if (s.size() <= 1) return s;
-    return invertir(s.substr(1)) + s[0];
-}
-
-// 6) Busqueda binaria recursiva en un arreglo ordenado
-int busquedaBinaria(const int a[], int izq, int der, int x) {
-    if (izq > der) return -1;                       // no encontrado
+// 5) Busqueda binaria recursiva por numero de arete
+int buscarArete(int izq, int der, int arete) {
+    if (izq > der) return -1;                            // no existe
     int medio = (izq + der) / 2;
-    if (a[medio] == x) return medio;                // encontrado
-    if (x < a[medio]) return busquedaBinaria(a, izq, medio - 1, x);
-    return busquedaBinaria(a, medio + 1, der, x);
+    if (aretes[medio] == arete) return medio;            // encontrado
+    if (arete < aretes[medio]) return buscarArete(izq, medio - 1, arete);
+    return buscarArete(medio + 1, der, arete);
 }
 
-// 7) Torres de Hanoi: mover n discos de 'origen' a 'destino'
-int movimientos = 0;
-void hanoi(int n, char origen, char auxiliar, char destino) {
-    if (n == 0) return;
-    hanoi(n - 1, origen, destino, auxiliar);
-    movimientos++;
-    cout << "  Mover disco " << n << " de " << origen << " a " << destino << "\n";
-    hanoi(n - 1, auxiliar, origen, destino);
+// 6) Proyeccion del hato: P(n) = P(n-1) * (1 + tasa)
+double proyeccion(double inicial, double tasa, int anios) {
+    if (anios == 0) return inicial;                      // caso base
+    return proyeccion(inicial, tasa, anios - 1) * (1 + tasa);
 }
 
-// Traza: muestra como se apilan y resuelven las llamadas
-long long factorialTraza(int n, int nivel = 0) {
+// 7) Traza: muestra la pila de llamadas de la suma de pesos
+double sumaTraza(int i, int nivel = 0) {
     string sangria(nivel * 2, ' ');
-    cout << sangria << "-> factorial(" << n << ")\n";
-    long long r = (n <= 1) ? 1 : n * factorialTraza(n - 1, nivel + 1);
-    cout << sangria << "<- factorial(" << n << ") = " << r << "\n";
+    cout << sangria << "-> sumaPesos(" << i << ")\n";
+    double r = (i == N) ? 0 : pesos[i] + sumaTraza(i + 1, nivel + 1);
+    cout << sangria << "<- sumaPesos(" << i << ") = " << r << "\n";
     return r;
 }
 
 int main() {
     int op;
     do {
-        cout << "\n===== RECURSIVIDAD EN C++ =====\n"
-             << "1. Factorial\n2. Fibonacci\n3. Potencia\n4. Suma de digitos\n"
-             << "5. Invertir cadena\n6. Busqueda binaria\n7. Torres de Hanoi\n"
-             << "8. Traza del factorial (pila de llamadas)\n0. Salir\n"
-             << "Opcion: ";
+        cout << "\n===== REGISTRO GANADERO (RECURSIVIDAD) =====\n"
+             << "1. Mostrar registro\n2. Peso total y promedio\n"
+             << "3. Animal mas pesado\n4. Animales aptos para venta\n"
+             << "5. Buscar por arete\n6. Proyeccion del hato\n"
+             << "7. Traza de la recursion\n0. Salir\nOpcion: ";
         cin >> op;
         switch (op) {
-        case 1: { int n; cout << "n = "; cin >> n;
-                  cout << n << "! = " << factorial(n) << "\n"; break; }
-        case 2: { int n; cout << "Cuantos terminos? "; cin >> n;
-                  for (int i = 0; i < n; i++) cout << fibonacci(i) << " ";
-                  cout << "\n"; break; }
-        case 3: { double b; int e; cout << "Base = "; cin >> b;
-                  cout << "Exponente = "; cin >> e;
-                  cout << b << "^" << e << " = " << potencia(b, e) << "\n"; break; }
-        case 4: { int n; cout << "Numero = "; cin >> n;
-                  cout << "Suma de digitos = " << sumaDigitos(n) << "\n"; break; }
-        case 5: { string s; cout << "Palabra = "; cin >> s;
-                  cout << "Invertida = " << invertir(s) << "\n"; break; }
-        case 6: { int a[] = {3, 8, 12, 17, 23, 31, 42, 56, 64, 77};
-                  int n = 10, x;
-                  cout << "Arreglo: "; for (int v : a) cout << v << " ";
-                  cout << "\nBuscar = "; cin >> x;
-                  int p = busquedaBinaria(a, 0, n - 1, x);
-                  if (p == -1) cout << "No encontrado\n";
-                  else cout << "Encontrado en la posicion " << p << "\n";
-                  break; }
-        case 7: { int n; cout << "Numero de discos = "; cin >> n;
-                  movimientos = 0; hanoi(n, 'A', 'B', 'C');
-                  cout << "Total de movimientos: " << movimientos
-                       << "  (2^n - 1)\n"; break; }
-        case 8: { int n; cout << "n = "; cin >> n; factorialTraza(n); break; }
+        case 1: mostrar(0); break;
+        case 2: { double t = sumaPesos(0);
+                  cout << "Peso total: " << t << " kg   Promedio: "
+                       << t / N << " kg\n"; break; }
+        case 3: { int p = masPesado(0);
+                  cout << "Mas pesado: " << nombres[p] << " (arete "
+                       << aretes[p] << ") con " << pesos[p] << " kg\n"; break; }
+        case 4: { double m; cout << "Peso minimo para venta (kg): "; cin >> m;
+                  cout << "Animales aptos: " << contarAptos(0, m) << "\n"; break; }
+        case 5: { int a; cout << "Numero de arete: "; cin >> a;
+                  int p = buscarArete(0, N - 1, a);
+                  if (p == -1) cout << "No existe ese arete\n";
+                  else cout << "Encontrado: " << nombres[p] << ", "
+                            << pesos[p] << " kg\n"; break; }
+        case 6: { double ini, tasa; int an;
+                  cout << "Cabezas actuales: "; cin >> ini;
+                  cout << "Tasa de crecimiento anual (ej. 0.15): "; cin >> tasa;
+                  cout << "Anios: "; cin >> an;
+                  cout << "Cabezas estimadas: " << (int)proyeccion(ini, tasa, an)
+                       << "\n"; break; }
+        case 7: sumaTraza(0); break;
         case 0: cout << "Fin del programa.\n"; break;
         default: cout << "Opcion no valida\n";
         }
